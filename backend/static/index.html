@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b18">
+  <title>Fieldnotes — AI Workbench</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17231f;
+      --muted: #65736d;
+      --paper: #f5f6ef;
+      --card: #fffefa;
+      --line: #dce2d9;
+      --forest: #183b31;
+      --green: #b6e16f;
+      --orange: #e89355;
+      --red: #a94236;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    header {
+      color: #f7f7ec; background: #101b18; padding: 18px max(24px, calc((100vw - 1200px) / 2));
+      display: flex; justify-content: space-between; align-items: center; gap: 20px;
+    }
+    .brand { display: flex; gap: 12px; align-items: center; font-weight: 720; letter-spacing: -.03em; }
+    .brand-mark { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--green); color: var(--forest); font-size: 19px; }
+    .top-note { color: #aab9b1; font-size: 12px; }
+    main { max-width: 1200px; padding: 56px 24px 80px; margin: auto; }
+    .eyebrow { color: #537365; text-transform: uppercase; letter-spacing: .14em; font-size: 11px; font-weight: 760; }
+    h1 { margin: 13px 0 12px; font-size: clamp(36px, 5vw, 58px); line-height: 1.02; letter-spacing: -.055em; max-width: 770px; }
+    .intro { max-width: 640px; color: var(--muted); line-height: 1.65; font-size: 15px; }
+    .layout { display: grid; grid-template-columns: minmax(310px, 390px) minmax(0, 1fr); gap: 22px; margin-top: 36px; align-items: start; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 7px 26px #1c33200a; }
+    .form-panel { padding: 24px; }
+    .form-panel h2, .result-panel h2 { font-size: 16px; margin: 0; letter-spacing: -.02em; }
+    .field-label { display: block; font-size: 12px; font-weight: 700; margin: 22px 0 8px; }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #eff1e9; padding: 5px; border-radius: 12px; margin-top: 18px; }
+    .mode-switch button { background: transparent; color: #52615b; border: 0; border-radius: 8px; min-height: 41px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .mode-switch button[aria-pressed="true"] { background: white; color: var(--forest); box-shadow: 0 1px 5px #1c332018; }
+    textarea, input[type="file"] { width: 100%; font: inherit; }
+    textarea { min-height: 130px; resize: vertical; border: 1px solid var(--line); border-radius: 11px; padding: 12px; line-height: 1.55; color: var(--ink); background: white; }
+    textarea:focus, input:focus-visible, button:focus-visible { outline: 3px solid #b6e16f99; outline-offset: 2px; }
+    .upload-box { border: 1px dashed #b6c1b6; background: #fafbf6; padding: 12px; border-radius: 11px; }
+    input[type="file"] { font-size: 12px; color: var(--muted); }
+    .helper { font-size: 11px; color: var(--muted); line-height: 1.55; margin: 7px 0 0; }
+    a { color: #35654f; }
+    .search-option { display: flex; gap: 10px; align-items: flex-start; margin: 20px 0 18px; font-size: 12px; line-height: 1.45; color: #44524b; }
+    .search-option input { margin: 2px 0 0; accent-color: var(--forest); }
+    .submit { border: 0; border-radius: 10px; min-height: 46px; width: 100%; background: var(--forest); color: white; font: inherit; font-weight: 730; cursor: pointer; }
+    .submit:hover { background: #245243; }
+    .submit:disabled { opacity: .6; cursor: wait; }
+    .result-panel { min-height: 410px; padding: 24px; }
+    .result-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
+    .status { font-size: 11px; color: var(--muted); }
+    .empty { min-height: 320px; display: grid; place-items: center; text-align: center; color: #78847e; font-size: 13px; line-height: 1.6; }
+    .empty-mark { font-size: 27px; color: #89a47e; margin-bottom: 8px; }
+    .error-box { background: #fff2ef; border: 1px solid #f1c8be; color: #812c22; border-radius: 11px; padding: 13px; font-size: 13px; line-height: 1.55; margin-top: 18px; }
+    .result-title { font-size: 21px; letter-spacing: -.035em; margin: 20px 0 7px; }
+    .summary { color: #485750; font-size: 14px; line-height: 1.55; margin: 0 0 16px; }
+    .notice { border-left: 3px solid var(--orange); background: #fff8f1; padding: 11px 13px; font-size: 12px; line-height: 1.5; color: #664a32; margin: 14px 0; }
+    .chart { margin: 20px 0; display: grid; gap: 12px; }
+    .chart-row { display: grid; grid-template-columns: minmax(65px, 100px) 1fr; gap: 10px; align-items: center; font-size: 11px; }
+    .chart-label { color: #536159; overflow-wrap: anywhere; }
+    .chart-bars { display: grid; gap: 4px; }
+    .bar-line { display: flex; align-items: center; gap: 8px; min-height: 15px; }
+    .bar { min-width: 2px; height: 12px; border-radius: 3px; background: #74a66e; }
+    .bar.secondary { background: var(--orange); }
+    .bar-value { color: #64716a; white-space: nowrap; font-size: 10px; }
+    .legend { display: flex; gap: 14px; font-size: 10px; color: var(--muted); margin-left: 110px; }
+    .legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: #74a66e; margin-right: 5px; }
+    .legend span.secondary::before { background: var(--orange); }
+    .section-title { font-size: 12px; font-weight: 750; margin: 22px 0 9px; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 11px; }
+    th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid #e8ebe4; white-space: nowrap; }
+    th { color: #718078; font-weight: 650; }
+    td { color: #34423a; }
+    .rule { color: #65736d; font-size: 11px; line-height: 1.5; margin-top: 14px; }
+    .source-list, .search-list, .venue-list { display: grid; gap: 9px; }
+    .source-card, .search-card, .venue-card { border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; font-size: 11px; line-height: 1.5; }
+    .source-card strong, .search-card strong, .venue-card strong { display: block; font-size: 12px; margin-bottom: 3px; color: var(--ink); }
+    .source-card p, .search-card p, .venue-card p { margin: 3px 0 0; color: var(--muted); }
+    .search-message { color: #865621; font-size: 11px; margin-top: 8px; }
+    footer { max-width: 1200px; margin: 0 auto; padding: 0 24px 28px; color: #7a867f; font-size: 10px; line-height: 1.6; }
+    @media (max-width: 800px) {
+      main { padding-top: 38px; }
+      .layout { grid-template-columns: 1fr; }
+      .result-panel { min-height: 310px; }
+      .empty { min-height: 220px; }
+      header { padding-left: 20px; padding-right: 20px; }
+      .top-note { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="brand-mark" aria-hidden="true">⌁</span><span>FIELDNOTES <span style="font-weight:400;color:#94a69a">/ AI WORKBENCH</span></span></div>
+    <div class="top-note">Langflow agent · Reference-grounded · One model call</div>
+  </header>
+  <main>
+    <div class="eyebrow">Two practical AI tools · One workspace</div>
+    <h1>Turn a question into a useful next step.</h1>
+    <p class="intro">Explore shipped sales patterns from your own export, or plan a Lahore day trip from saved venue estimates. Reference notes and public search sources stay visible beside each answer.</p>
+
+    <div class="layout">
+      <section class="panel form-panel" aria-labelledby="request-title">
+        <h2 id="request-title">Start with a request</h2>
+        <div class="mode-switch" role="group" aria-label="Choose a project">
+          <button type="button" id="sales-mode" aria-pressed="true">Sales analysis</button>
+          <button type="button" id="travel-mode" aria-pressed="false">Lahore day trip</button>
+        </div>
+        <form id="request-form">
+          <div id="upload-field">
+            <label class="field-label" for="csv-file">Sales export (CSV)</label>
+            <div class="upload-box">
+              <input id="csv-file" name="csv_file" type="file" accept=".csv,text/csv">
+              <p class="helper">Needs ORDERDATE, PRODUCTLINE, SALES, STATUS. <a href="/sample.csv">Use the fictional sample</a> if you don't have an export.</p>
+            </div>
+          </div>
+          <label class="field-label" for="question">What do you want to know?</label>
+          <textarea id="question" name="question" required maxlength="1500">Which product line lost the most shipped sales from September to October 2025?</textarea>
+          <label class="search-option">
+            <input id="search" name="search" type="checkbox">
+            <span><strong>Search public information</strong><br>Only turn this on when you want a retail report or current visitor information. Your uploaded sales rows are not sent to search.</span>
+          </label>
+          <button class="submit" id="submit-button" type="submit">Run analysis <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
+
+      <section class="panel result-panel" aria-labelledby="result-heading" aria-live="polite">
+        <div class="result-head">
+          <h2 id="result-heading">Your result</h2>
+          <span class="status" id="status">Ready</span>
+        </div>
+        <div id="result-content" class="empty">
+          <div><div class="empty-mark" aria-hidden="true">◌</div>Choose a project and submit a request.<br>Your chart or itinerary will appear here.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    Demo only. Lahore venue hours, fees, and travel times are saved estimates and may be inaccurate; verify before travel. The included sales file is fictional. Do not upload sensitive customer information.
+  </footer>
+
+  <script>
+    const form = document.querySelector("#request-form");
+    const question = document.querySelector("#question");
+    const uploadField = document.querySelector("#upload-field");
+    const fileInput = document.querySelector("#csv-file");
+    const submitButton = document.querySelector("#submit-button");
+    const statusText = document.querySelector("#status");
+    const content = document.querySelector("#result-content");
+    let project = "sales";
+
+    const defaults = {
+      sales: "Which product line lost the most shipped sales from September to October 2025?",
+      travel: "Plan a Saturday visit from 10:00 to 14:00 for up to PKR 2,000 per person. Include one indoor stop."
+    };
+
+    function setProject(next) {
+      project = next;
+      document.querySelector("#sales-mode").setAttribute("aria-pressed", String(next === "sales"));
+      document.querySelector("#travel-mode").setAttribute("aria-pressed", String(next === "travel"));
+      uploadField.hidden = next !== "sales";
+      fileInput.disabled = next !== "sales";
+      question.value = defaults[next];
+      submitButton.innerHTML = next === "sales" ? 'Run analysis <span aria-hidden="true">→</span>' : 'Plan my visit <span aria-hidden="true">→</span>';
+    }
+    document.querySelector("#sales-mode").addEventListener("click", () => setProject("sales"));
+    document.querySelector("#travel-mode").addEventListener("click", () => setProject("travel"));
+
+    function element(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function money(value, currency = "$") {
+      return `${currency}${Number(value).toLocaleString(undefined, {maximumFractionDigits: 2})}`;
+    }
+
+    function addChart(parent, chart, kind) {
+      if (!chart || !Array.isArray(chart.labels)) return;
+      const chartNode = element("div", "chart");
+      const max = Math.max(1, ...(chart.values || []), ...(chart.previous_values || []), ...(chart.current_values || []));
+      chart.labels.forEach((label, index) => {
+        const row = element("div", "chart-row");
+        row.append(element("div", "chart-label", label));
+        const bars = element("div", "chart-bars");
+        const series = kind === "comparison"
+          ? [
+              [chart.previous_label, chart.previous_values[index], false],
+              [chart.current_label, chart.current_values[index], true]
+            ]
+          : [["Shipped sales", chart.values[index], false]];
+        series.forEach(([, value, secondary]) => {
+          const line = element("div", "bar-line");
+          const bar = element("div", `bar${secondary ? " secondary" : ""}`);
+          bar.style.width = `${Math.max(1, Number(value || 0) / max * 100)}%`;
+          const labelValue = element("span", "bar-value", money(value || 0));
+          line.append(bar, labelValue);
+          bars.append(line);
+        });
+        row.append(bars);
+        chartNode.append(row);
+      });
+      if (kind === "comparison") {
+        const legend = element("div", "legend");
+        legend.append(element("span", "", chart.previous_label), element("span", "secondary", chart.current_label));
+        chartNode.append(legend);
+      }
+      parent.append(chartNode);
+    }
+
+    function addTable(parent, rows) {
+      if (!Array.isArray(rows) || rows.length === 0) return;
+      const wrap = element("div", "table-wrap");
+      const table = document.createElement("table");
+      const keys = Object.keys(rows[0]);
+      const head = document.createElement("thead");
+      const headRow = document.createElement("tr");
+      keys.forEach(key => headRow.append(element("th", "", key.replaceAll("_", " "))));
+      head.append(headRow);
+      const body = document.createElement("tbody");
+      rows.forEach(row => {
+        const tr = document.createElement("tr");
+        keys.forEach(key => {
+          let value = row[key];
+          if (typeof value === "number" && key !== "visit_minutes") value = key.endsWith("_pkr") ? `PKR ${value.toLocaleString()}` : money(value);
+          tr.append(element("td", "", String(value ?? "")));
+        });
+        body.append(tr);
+      });
+      table.append(head, body);
+      wrap.append(table);
+      parent.append(wrap);
+    }
+
+    function renderResult(data) {
+      content.className = "";
+      content.replaceChildren();
+      if (data.error) {
+        content.append(element("div", "error-box", data.error));
+        return;
+      }
+      const result = data.tool_result || {};
+      content.append(element("h3", "result-title", result.title || "Project result"));
+      if (result.summary) content.append(element("p", "summary", result.summary));
+      if (result.saved_estimate_notice) content.append(element("div", "notice", result.saved_estimate_notice));
+      addChart(content, result.chart, result.kind);
+      addTable(content, result.table);
+
+      if (Array.isArray(result.stops) && result.stops.length) {
+        content.append(element("h4", "section-title", "Timed route"));
+        addTable(content, result.stops);
+        if (result.venue_cards?.length) {
+          content.append(element("h4", "section-title", "Venue cards used"));
+          const cards = element("div", "venue-list");
+          result.venue_cards.forEach(card => {
+            const node = element("div", "venue-card");
+            node.append(element("strong", "", card.name));
+            node.append(element("p", "", `${card.hours}${card.closed_weekdays?.length ? ` · Closed ${card.closed_weekdays.join(", ")}` : ""} · PKR ${card.fee_pkr} · ${card.visit_minutes} min`));
+            node.append(element("p", "", card.note));
+            cards.append(node);
+          });
+          content.append(cards);
+        }
+      }
+      if (result.rule) {
+        const rule = element("p", "rule");
+        rule.append(element("strong", "", "Rule used: "), document.createTextNode(result.rule));
+        content.append(rule);
+      }
+      if (data.retrieved_excerpts?.length) {
+        content.append(element("h4", "section-title", `Reference notes (${data.sources?.length || 0})`));
+        const sources = element("div", "source-list");
+        data.retrieved_excerpts.forEach(source => {
+          const card = element("div", "source-card");
+          card.append(element("strong", "", source.title), element("p", "", source.excerpt));
+          sources.append(card);
+        });
+        content.append(sources);
+      }
+      if (data.market_context?.length) {
+        content.append(element("h4", "section-title", "Market / visitor context"));
+        const results = element("div", "search-list");
+        data.market_context.forEach(item => {
+          const card = element("div", "search-card");
+          const link = element("a", "", item.title);
+          link.href = item.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          card.append(element("strong", "").appendChild(link).parentElement, element("p", "", item.excerpt || ""));
+          results.append(card);
+        });
+        content.append(results);
+      }
+      if (data.search_message) content.append(element("p", "search-message", data.search_message));
+    }
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      submitButton.disabled = true;
+      statusText.textContent = "Running Langflow…";
+      content.className = "empty";
+      content.textContent = "Retrieving project notes and running the selected action…";
+      const data = new FormData();
+      data.append("project", project);
+      data.append("question", question.value);
+      data.append("search", document.querySelector("#search").checked ? "true" : "false");
+      if (project === "sales" && fileInput.files[0]) data.append("csv_file", fileInput.files[0]);
+      try {
+        const response = await fetch("/api/submit", {method: "POST", body: data});
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.detail || "The request could not be completed.");
+        renderResult(result);
+        statusText.textContent = "Complete";
+      } catch (error) {
+        content.className = "";
+        content.replaceChildren(element("div", "error-box", error.message));
+        statusText.textContent = "Needs attention";
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

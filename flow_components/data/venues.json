@@ -1,0 +1,75 @@
+{
+  "venues": [
+    {
+      "id": "lahore-museum",
+      "name": "Lahore Museum",
+      "tags": ["museum", "history", "art", "indoor"],
+      "indoor": true,
+      "hours": "09:00-17:00",
+      "closed_weekdays": ["Monday"],
+      "fee_pkr": 50,
+      "visit_minutes": 60,
+      "note": "Demo card: galleries and historical collections; saved estimate only."
+    },
+    {
+      "id": "lahore-fort",
+      "name": "Lahore Fort",
+      "tags": ["history", "architecture", "heritage", "outdoor"],
+      "indoor": false,
+      "hours": "08:30-17:00",
+      "closed_weekdays": [],
+      "fee_pkr": 50,
+      "visit_minutes": 75,
+      "note": "Demo card: historic fort complex; saved estimate only."
+    },
+    {
+      "id": "badshahi-mosque",
+      "name": "Badshahi Mosque",
+      "tags": ["architecture", "history", "mosque", "indoor", "outdoor"],
+      "indoor": true,
+      "hours": "08:00-20:00",
+      "closed_weekdays": [],
+      "fee_pkr": 0,
+      "visit_minutes": 45,
+      "note": "Demo card: landmark mosque; dress respectfully and verify visitor access."
+    },
+    {
+      "id": "shahi-hammam",
+      "name": "Shahi Hammam",
+      "tags": ["history", "architecture", "heritage", "indoor"],
+      "indoor": true,
+      "hours": "09:00-17:00",
+      "closed_weekdays": ["Monday"],
+      "fee_pkr": 50,
+      "visit_minutes": 45,
+      "note": "Demo card: restored historic bathhouse; saved estimate only."
+    },
+    {
+      "id": "wazir-khan-mosque",
+      "name": "Wazir Khan Mosque",
+      "tags": ["architecture", "history", "mosque", "indoor", "outdoor"],
+      "indoor": true,
+      "hours": "08:00-18:00",
+      "closed_weekdays": [],
+      "fee_pkr": 0,
+      "visit_minutes": 45,
+      "note": "Demo card: historic mosque and tilework; verify visitor access."
+    },
+    {
+      "id": "lahore-zoo",
+      "name": "Lahore Zoo",
+      "tags": ["family", "animals", "outdoor", "nature"],
+      "indoor": false,
+      "hours": "09:00-17:00",
+      "closed_weekdays": [],
+      "fee_pkr": 50,
+      "visit_minutes": 75,
+      "note": "Demo card: outdoor family stop; saved estimate only."
+    }
+  ],
+  "travel_estimate": {
+    "minutes_between_stops": 15,
+    "fare_pkr_between_stops": 250,
+    "note": "Flat fictional per-person estimates between any two stops; replace with researched route data."
+  }
+}

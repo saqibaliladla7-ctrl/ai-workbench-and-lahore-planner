@@ -1,0 +1,12 @@
+ORDERDATE,PRODUCTLINE,SALES,STATUS
+2025-09-04,Classic Cars,1000,Shipped
+2025-09-11,Motorcycles,850,Shipped
+2025-09-18,Planes,620,Shipped
+2025-09-23,Classic Cars,300,Cancelled
+2025-10-03,Classic Cars,700,Shipped
+2025-10-08,Motorcycles,930,Shipped
+2025-10-16,Planes,500,Shipped
+2025-10-22,Trains,410,Shipped
+2025-11-02,Classic Cars,760,Shipped
+2025-11-09,Motorcycles,880,Shipped
+2025-11-14,Planes,690,Shipped
